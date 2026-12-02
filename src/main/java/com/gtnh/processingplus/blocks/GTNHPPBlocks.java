@@ -45,6 +45,10 @@ public class GTNHPPBlocks {
     public static MTE_SPU SPU;
     public static MTE_DAF DAF;
     public static MTE_CSTR CSTR;
+    public static MTE_AAR AAR;
+    public static MTE_SPCBioModule SPC_BIO_MODULE;
+    public static MTE_SPCCryoModule SPC_CRYO_MODULE;
+    public static MTE_SPCQuantumModule SPC_QUANTUM_MODULE;
 
     // Reserved MTE IDs for the four not-yet-built multiblocks. The design doc's values
     // (CIDC 31511, HPR 31512, SPU 31513, CRC 31514) are ALREADY taken by HPSF and the three SPC
@@ -80,7 +84,8 @@ public class GTNHPPBlocks {
      * IDs 31500 to 31507 are chosen to avoid conflicts with the merged GT5U MetaTileEntityIDs enum.
      */
     public static void registerMachines() {
-        new MTE_AAR(31505, "gtnhpp.aar", "Ammonia Atmosphere Reactor").getStackForm(1);
+        AAR = new MTE_AAR(31505, "gtnhpp.aar", "Ammonia Atmosphere Reactor");
+        AAR.getStackForm(1);
         CRV = new MTE_CRV(31507, "gtnhpp.crv", "Ceramic Reaction Vessel");
         CRV.getStackForm(1);
         PCV = new MTE_PCV(31506, "gtnhpp.pcv", "Polycondensation Vessel");
@@ -93,9 +98,12 @@ public class GTNHPPBlocks {
         BOF.getStackForm(1);
         HPSF = new MTE_HPSF(31511, "gtnhpp.hpsf", "High Pressure Sintering Furnace");
         HPSF.getStackForm(1);
-        new MTE_SPCBioModule(31512, "gtnhpp.spc_bio_module", "Bio-Lithography Module").getStackForm(1);
-        new MTE_SPCCryoModule(31513, "gtnhpp.spc_cryo_module", "Cryo-Stabilization Module").getStackForm(1);
-        new MTE_SPCQuantumModule(31514, "gtnhpp.spc_quantum_module", "Quantum Alignment Module").getStackForm(1);
+        SPC_BIO_MODULE = new MTE_SPCBioModule(31512, "gtnhpp.spc_bio_module", "Bio-Lithography Module");
+        SPC_BIO_MODULE.getStackForm(1);
+        SPC_CRYO_MODULE = new MTE_SPCCryoModule(31513, "gtnhpp.spc_cryo_module", "Cryo-Stabilization Module");
+        SPC_CRYO_MODULE.getStackForm(1);
+        SPC_QUANTUM_MODULE = new MTE_SPCQuantumModule(31514, "gtnhpp.spc_quantum_module", "Quantum Alignment Module");
+        SPC_QUANTUM_MODULE.getStackForm(1);
         HTRF = new MTE_HTRF(31515, "gtnhpp.htrf", "High Temperature Reaction Furnace");
         HTRF.getStackForm(1);
         CAC = new MTE_CAC(31516, "gtnhpp.cac", "Cryogenic Annealing Cryostat");

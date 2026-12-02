@@ -60,13 +60,18 @@ public class MaterialUsesRecipes {
     // Aerogel Insulation Panel: silica aerogel bonded to carbon fiber backing
     //
     // Aerogel provides extreme thermal resistance; CF backing prevents mechanical
-    // fragility. Epoxid matrix locks the composite. Used in the CAC casings, the SPU structure
+    // fragility. Kapton facing and PAA Adhesive (a polyimide bond that survives the heat) make it a
+    // real multilayer insulation blanket. Used in the CAC casings, the SPU structure
     // and Jiritsu Alloy.
     // -------------------------------------------------------------------------
     private static void aerogelInsulationPanel() {
         GTValues.RA.stdBuilder()
-            .itemInputs(plate(PrPMaterials.SilicaAerogel, 4), plate(PrPMaterials.CarbonFiberComposite, 2), circuit(5))
-            .fluidInputs(fluid("molten.epoxid", 288))
+            .itemInputs(
+                plate(PrPMaterials.SilicaAerogel, 4),
+                plate(PrPMaterials.CarbonFiberComposite, 2),
+                foil(PrPMaterials.Kapton, 4),
+                circuit(5))
+            .fluidInputs(fluid(PrPMaterials.PAAAdhesive, 1000))
             .itemOutputs(plate(PrPMaterials.AerogelInsulationPanel, 4))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_UV)

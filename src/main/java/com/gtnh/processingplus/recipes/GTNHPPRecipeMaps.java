@@ -61,18 +61,6 @@ public class GTNHPPRecipeMaps {
         .progressBarMUI2(GTGuiTextures.PROGRESSBAR_MIXER, ProgressWidget.Direction.CIRCULAR_CW)
         .build();
 
-    /** Precision Film Caster: casting mode (room temperature film formation). */
-    public static final RecipeMap<RecipeMapBackend> sPFCCastingRecipes = RecipeMapBuilder
-        .of("gtnhpp.recipe.pfc.casting")
-        .maxIO(4, 4, 2, 2)
-        .build();
-
-    /** Precision Film Caster: imidization mode (staged high-temperature curing). */
-    public static final RecipeMap<RecipeMapBackend> sPFCImidizationRecipes = RecipeMapBuilder
-        .of("gtnhpp.recipe.pfc.imidization")
-        .maxIO(4, 4, 2, 2)
-        .build();
-
     /** Ammonia Atmosphere Reactor: reactive NH₃ gas atmosphere at high temperature. */
     public static final RecipeMap<RecipeMapBackend> sAARRecipes = RecipeMapBuilder
         .of("gtnhpp.recipe.aar")

@@ -217,6 +217,46 @@ public class SPCRecipes {
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_ZPM)
             .addTo(RecipeMaps.assemblerRecipes);
+
+        // --- Module controllers ---
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                ItemList.Hull_EV.get(1),
+                new ItemStack(GTNHPPBlocks.CASINGS, 4, BlockGTNHPPCasings.BIO_MODULE_CASING),
+                ItemList.Circuit_Parts_PetriDish.get(4),
+                ItemList.Sensor_EV.get(2),
+                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.EV, 2))
+            .fluidInputs(molten(Materials.SolderingAlloy, 576))
+            .itemOutputs(GTNHPPBlocks.SPC_BIO_MODULE.getStackForm(1))
+            .duration(30 * SECONDS)
+            .eut(TierEU.RECIPE_EV)
+            .addTo(RecipeMaps.assemblerRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                ItemList.Hull_IV.get(1),
+                new ItemStack(GTNHPPBlocks.CASINGS, 4, BlockGTNHPPCasings.CRYO_MODULE_CASING),
+                ItemList.Electric_Pump_IV.get(2),
+                foil(Materials.NiobiumTitanium, 16),
+                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.IV, 2))
+            .fluidInputs(fluid(PrPMaterials.LiquidArgon, 2000))
+            .itemOutputs(GTNHPPBlocks.SPC_CRYO_MODULE.getStackForm(1))
+            .duration(30 * SECONDS)
+            .eut(TierEU.RECIPE_IV)
+            .addTo(RecipeMaps.assemblerRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                ItemList.Hull_ZPM.get(1),
+                new ItemStack(GTNHPPBlocks.CASINGS, 4, BlockGTNHPPCasings.QUANTUM_MODULE_CASING),
+                ItemList.Emitter_ZPM.get(2),
+                ItemList.Sensor_ZPM.get(2),
+                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.ZPM, 2))
+            .fluidInputs(molten(Materials.SolderingAlloy, 1152))
+            .itemOutputs(GTNHPPBlocks.SPC_QUANTUM_MODULE.getStackForm(1))
+            .duration(40 * SECONDS)
+            .eut(TierEU.RECIPE_ZPM)
+            .addTo(RecipeMaps.assemblerRecipes);
     }
 
     // Epoxy Board: [Chem Bath MV] → [Laser HV] → [Chem Bath MV]
@@ -558,6 +598,20 @@ public class SPCRecipes {
                 plate(Materials.MysteriousCrystal, 4) },
             new FluidStack[] { fluid(PrPMaterials.UIVPhotoresist, 1000) },
             ItemList.Circuit_Board_Optical.get(4),
+            7 * 20,
+            TierEU.RECIPE_ZPM,
+            new MachineType[] { LE, EL, CB, LE },
+            new int[] { UEV, UEV, UHV, UEV },
+            null
+        // , SPCModuleType.CRYO
+        );
+
+        // Optical: UMV photoresist, outputs 8. Gives UMV a use.
+        premium(
+            new ItemStack[] { GTNHPPItems.opticalBoardRaw(1), item("foilChromaticGlass", 16),
+                plate(Materials.MysteriousCrystal, 4) },
+            new FluidStack[] { fluid(PrPMaterials.UMVPhotoresist, 1000) },
+            ItemList.Circuit_Board_Optical.get(8),
             7 * 20,
             TierEU.RECIPE_ZPM,
             new MachineType[] { LE, EL, CB, LE },

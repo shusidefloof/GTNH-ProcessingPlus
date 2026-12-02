@@ -165,6 +165,10 @@ public class QuestLoader {
                 // mods' own default quest lines, so it must be merged.
                 if (relativePath.equals(RESOURCE_ORDER_FILE)) continue;
                 File targetFile = new File(CONFIG_QUESTS_DIR, relativePath);
+                // GTNH ships its own QuestSettings.json (pack name and version, quest book home image, lives).
+                // Ours only exists because BetterQuesting loads no default quests without one, so it is only
+                // copied when there is none, never over the pack's.
+                if (relativePath.equals("QuestSettings.json") && targetFile.exists()) continue;
 
                 boolean shouldCopy = true;
                 if (targetFile.exists()) {

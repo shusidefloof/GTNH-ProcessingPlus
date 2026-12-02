@@ -123,22 +123,22 @@ public class KaptonRecipes {
     }
 
     // =========================================================
-    // 6. Film casting: PAA cast under nitrogen blanket (UV, PFC)
+    // 6. Film casting: PAA cast under nitrogen blanket (PCV)
     // Produces the uncured polyamic acid film before imidization
     // =========================================================
     private static void step6_FilmCasting() {
 
         GTValues.RA.stdBuilder()
             .itemInputs(dust(PrPMaterials.ConcentratedPAA, 2))
-            .fluidInputs(fluid(Materials.Nitrogen, 500))
+            .fluidInputs(fluid(Materials.Nitrogen, 1000))
             .itemOutputs(dust(PrPMaterials.PolyamicAcidFilm, 4))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_LuV)
-            .addTo(GTNHPPRecipeMaps.sPFCCastingRecipes);
+            .addTo(GTNHPPRecipeMaps.sPCVRecipes);
     }
 
     // =========================================================
-    // 7. Thermal imidization → Kapton plate (PFC imidize)
+    // 7. Thermal imidization → Kapton plate (DAF, Inert mode: its own N2 atmosphere is the blanket)
     // Water released as the imide rings close at 300°C+ under a nitrogen blanket, no reagents,
     // unlike the chemical alt below.
     // =========================================================
@@ -146,12 +146,11 @@ public class KaptonRecipes {
 
         GTValues.RA.stdBuilder()
             .itemInputs(dust(PrPMaterials.PolyamicAcidFilm, 2))
-            .fluidInputs(fluid(Materials.Nitrogen, 500))
             .fluidOutputs(fluid(Materials.Water, 1000))
             .itemOutputs(plate(PrPMaterials.Kapton, 4))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_ZPM)
-            .addTo(GTNHPPRecipeMaps.sPFCImidizationRecipes);
+            .addTo(GTNHPPRecipeMaps.sDAFInertRecipes);
     }
 
     // =========================================================

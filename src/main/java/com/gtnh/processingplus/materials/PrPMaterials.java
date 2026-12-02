@@ -130,7 +130,6 @@ public class PrPMaterials implements Runnable {
     public static Werkstoff DenseSiCCompact;
     public static Werkstoff CrudeHBN;
     public static Werkstoff HBNPowderBlend;
-    public static Werkstoff DenseHBNCeramic;
     public static Werkstoff WetSilicaGel;
     public static Werkstoff AgedSilicaGel;
     public static Werkstoff EthanolSaturatedGel;
@@ -717,16 +716,8 @@ public class PrPMaterials implements Runnable {
                 id(),
                 TextureSet.SET_DULL));
 
-        DenseHBNCeramic = register(
-            new Werkstoff(
-                rgb(245, 245, 245),
-                "Dense hBN Ceramic",
-                subscriptNumbers("BN"),
-                new Werkstoff.Stats(),
-                Werkstoff.Types.MIXTURE,
-                metalCeramicFeatures(),
-                id(),
-                TextureSet.SET_DULL));
+        // Reserved ID (was Dense hBN Ceramic): nothing ever made or used it.
+        id();
 
         HexagonalBoronNitride = register(
             new Werkstoff(

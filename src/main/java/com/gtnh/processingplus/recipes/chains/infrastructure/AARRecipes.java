@@ -1,15 +1,24 @@
 package com.gtnh.processingplus.recipes.chains.infrastructure;
 
+import static com.gtnh.processingplus.recipes.PPRecipeHelper.*;
+import static gregtech.api.util.GTRecipeBuilder.SECONDS;
+
 import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraftforge.fluids.FluidStack;
 
 import com.gtnh.processingplus.GTNHProcessingPlus;
+import com.gtnh.processingplus.blocks.GTNHPPBlocks;
 import com.gtnh.processingplus.recipes.GTNHPPRecipeMaps;
 
+import gregtech.api.enums.GTValues;
+import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.TierEU;
 import gregtech.api.recipe.RecipeMaps;
+import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 
 /**
@@ -25,8 +34,24 @@ import gregtech.api.util.GTRecipe;
 public class AARRecipes {
 
     public static void init() {
-
+        controllerRecipe();
         migrateAmmoniaRecipesToAAR();
+    }
+
+    // Controller: EV assembler, built from the same inert casing and PBI piping as its structure.
+    private static void controllerRecipe() {
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                ItemList.Hull_EV.get(1),
+                ItemList.Casing_Chemically_Inert.get(4),
+                ItemList.Casing_Pipe_Polybenzimidazole.get(2),
+                ItemList.Electric_Pump_EV.get(2),
+                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.EV, 4))
+            .fluidInputs(molten(Materials.Polytetrafluoroethylene, 1152))
+            .itemOutputs(GTNHPPBlocks.AAR.getStackForm(1))
+            .duration(50 * SECONDS)
+            .eut(TierEU.RECIPE_EV)
+            .addTo(RecipeMaps.assemblerRecipes);
     }
 
     // -------------------------------------------------------------------------

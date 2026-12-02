@@ -1342,7 +1342,25 @@ public class PhotoresistRecipes {
     }
 
     private static void initUmv() {
+        umvPhotoresistMatrix();
         umvBlend();
+    }
+
+    // =========================================================
+    // UMV stage: UMV Photoresist Matrix (SPU)
+    // Transcendent QGP Lattice + molten Universium + Grade 8 Water → UMV Photoresist Matrix
+    // =========================================================
+    private static void umvPhotoresistMatrix() {
+        GTValues.RA.stdBuilder()
+            .itemInputs(circuit(6))
+            .fluidInputs(
+                fluid(PrPMaterials.TranscendentQGPLattice, 1000),
+                molten(Materials.Universium, 144),
+                fluid(Materials.Grade8PurifiedWater, 1000))
+            .fluidOutputs(fluid(PrPMaterials.UMVPhotoresistMatrix, 1000))
+            .duration(15 * SECONDS)
+            .eut(TierEU.RECIPE_UMV)
+            .addTo(GTNHPPRecipeMaps.sSPURecipes);
     }
 
     // =========================================================

@@ -7,10 +7,13 @@ import static gregtech.api.util.GTRecipeConstants.RESEARCH_ITEM;
 import static gregtech.api.util.GTRecipeConstants.SCANNING;
 
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.FluidStack;
 
+import com.gtnh.processingplus.GTNHProcessingPlus;
 import com.gtnh.processingplus.blocks.BlockGTNHPPCasings;
 import com.gtnh.processingplus.blocks.GTNHPPBlocks;
 import com.gtnh.processingplus.materials.PrPMaterials;
+import com.gtnh.processingplus.recipes.GTNHPPRecipeMaps;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
@@ -18,7 +21,10 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 import gregtech.api.recipe.RecipeMaps;
+import gregtech.api.util.BlastFurnaceGasStat;
 import gregtech.api.util.GTOreDictUnificator;
+import gregtech.api.util.GTRecipe;
+import gregtech.api.util.GTUtility;
 import gregtech.api.util.recipe.Scanning;
 
 public class CIDCRecipes {
@@ -26,6 +32,41 @@ public class CIDCRecipes {
     public static void init() {
         casingRecipe();
         controllerRecipe();
+        dopedBoules();
+    }
+
+    // -------------------------------------------------------------------------
+    // Doped silicon boules: GT's EBF boule recipes (Phosphorus, Naquadah, Europium, Americium) run here with
+    // no gas, since the doping chamber is sealed, and a better yield: double the inputs make 3 boules instead
+    // of 2, in double the time. Built from GT's Nitrogen copy of each recipe.
+    // -------------------------------------------------------------------------
+    private static void dopedBoules() {
+        ItemStack[] boules = { ItemList.Circuit_Silicon_Ingot2.get(1), ItemList.Circuit_Silicon_Ingot3.get(1),
+            ItemList.Circuit_Silicon_Ingot4.get(1), ItemList.Circuit_Silicon_Ingot5.get(1) };
+        FluidStack nitrogen = BlastFurnaceGasStat.Nitrogen.gas;
+        int added = 0;
+        for (GTRecipe r : RecipeMaps.blastFurnaceRecipes.getAllRecipes()) {
+            if (r.mOutputs == null || r.mOutputs.length != 1 || !isAny(r.mOutputs[0], boules)) continue;
+            if (r.mFluidInputs == null || r.mFluidInputs.length != 1 || !r.mFluidInputs[0].isFluidEqual(nitrogen)) {
+                continue;
+            }
+            GTRecipe copy = r.copy();
+            for (ItemStack s : copy.mInputs) {
+                if (s != null && !GTUtility.isAnyIntegratedCircuit(s)) s.stackSize *= 2;
+            }
+            copy.mOutputs[0].stackSize = 3;
+            copy.mFluidInputs = new FluidStack[0];
+            copy.mDuration *= 2;
+            copy.mSpecialValue = 0;
+            GTNHPPRecipeMaps.sCIDCRecipes.addRecipe(copy);
+            added++;
+        }
+        GTNHProcessingPlus.LOG.info("CIDC: added {} doped silicon boule recipe(s).", added);
+    }
+
+    private static boolean isAny(ItemStack stack, ItemStack[] options) {
+        for (ItemStack o : options) if (GTUtility.areStacksEqual(stack, o)) return true;
+        return false;
     }
 
     // -------------------------------------------------------------------------

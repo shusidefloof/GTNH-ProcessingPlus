@@ -10,6 +10,7 @@ import net.minecraft.item.ItemStack;
 
 import com.gtnh.processingplus.blocks.BlockGTNHPPCasings;
 import com.gtnh.processingplus.blocks.GTNHPPBlocks;
+import com.gtnh.processingplus.materials.PrPMaterials;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
@@ -61,7 +62,9 @@ public class SPURecipes {
                 ItemList.Robot_Arm_UV.get(16),
                 plate(Materials.Naquadria, 64),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UV, 24),
-                item("wireGt01SuperconductorUV", 16))
+                item("wireGt01SuperconductorUV", 16),
+                // Carbon Aerogel: the lattice chamber's high-temperature insulation lining.
+                plate(PrPMaterials.CarbonAerogel, 32))
             .fluidInputs(
                 fluid("molten.indalloy140", 18432),
                 molten(Materials.Naquadria, 13824),

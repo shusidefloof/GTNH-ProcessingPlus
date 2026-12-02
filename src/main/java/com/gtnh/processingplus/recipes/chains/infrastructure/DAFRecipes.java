@@ -4,9 +4,12 @@ import static com.gtnh.processingplus.recipes.PPRecipeHelper.*;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.FluidStack;
 
+import com.gtnh.processingplus.GTNHProcessingPlus;
 import com.gtnh.processingplus.blocks.BlockGTNHPPCasings;
 import com.gtnh.processingplus.blocks.GTNHPPBlocks;
+import com.gtnh.processingplus.recipes.GTNHPPRecipeMaps;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
@@ -14,7 +17,9 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 import gregtech.api.recipe.RecipeMaps;
+import gregtech.api.util.BlastFurnaceGasStat;
 import gregtech.api.util.GTOreDictUnificator;
+import gregtech.api.util.GTRecipe;
 
 public class DAFRecipes {
 
@@ -24,6 +29,48 @@ public class DAFRecipes {
         casingRecipeUV();
         casingRecipeUEV();
         controllerRecipe();
+        migrateEBFRecipes();
+    }
+
+    // -------------------------------------------------------------------------
+    // GT's atmosphere-furnace work. Every EBF recipe whose only fluid is an inert gas becomes an Inert-mode
+    // recipe, and every one whose only fluid is Oxygen an Oxidizing-mode one. The gas is stripped (the DAF
+    // supplies its own atmosphere at 1 mB/t) and so is the coil heat, since the DAF has no coils: recipes
+    // hotter than MAX_EBF_HEAT stay in the EBF. GT registers one copy per inert gas; only the Nitrogen copy
+    // is taken, since Nitrogen is the DAF's own inert atmosphere.
+    // -------------------------------------------------------------------------
+    private static final int MAX_EBF_HEAT = 5400;
+
+    private static void migrateEBFRecipes() {
+        FluidStack nitrogen = BlastFurnaceGasStat.Nitrogen.gas;
+        FluidStack oxygen = Materials.Oxygen.getGas(1);
+        int inert = 0, oxidizing = 0;
+        for (GTRecipe r : RecipeMaps.blastFurnaceRecipes.getAllRecipes()) {
+            if (r.mFluidInputs == null || r.mFluidInputs.length != 1 || r.mFluidInputs[0] == null) continue;
+            if (r.mSpecialValue > MAX_EBF_HEAT) continue;
+            // The DAF's NEI page fits 4 item inputs/outputs and 2 fluid outputs.
+            if (r.mInputs.length > 4 || r.mOutputs.length > 4) continue;
+            if (r.mFluidOutputs != null && r.mFluidOutputs.length > 2) continue;
+            FluidStack gas = r.mFluidInputs[0];
+            boolean isInert = gas.isFluidEqual(nitrogen);
+            boolean isOxidizing = oxygen != null && gas.isFluidEqual(oxygen);
+            if (!isInert && !isOxidizing) continue;
+            GTRecipe copy = r.copy();
+            copy.mFluidInputs = new FluidStack[0];
+            copy.mSpecialValue = 0;
+            if (isInert) {
+                GTNHPPRecipeMaps.sDAFInertRecipes.addRecipe(copy);
+                inert++;
+            } else {
+                GTNHPPRecipeMaps.sDAFOxidizingRecipes.addRecipe(copy);
+                oxidizing++;
+            }
+        }
+        GTNHProcessingPlus.LOG.info(
+            "DAF: added {} inert and {} oxidizing recipe(s) from the EBF (up to {}K).",
+            inert,
+            oxidizing,
+            MAX_EBF_HEAT);
     }
 
     // Dual-Sealed Atmosphere Casing: sealed pressure vessel, mid-tier inputs

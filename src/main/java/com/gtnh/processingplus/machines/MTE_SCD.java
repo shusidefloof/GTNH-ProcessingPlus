@@ -11,6 +11,7 @@ import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -22,6 +23,8 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
+
+import org.jetbrains.annotations.NotNull;
 
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -36,19 +39,24 @@ import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.SoundResource;
+import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
+import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.RecipeMap;
+import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
+import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.tooltip.TooltipHelper;
+import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 
 /**
  * Supercritical Dryer: high-pressure autoclave for scCO₂ gel drying and extraction.
@@ -257,14 +265,56 @@ public class MTE_SCD extends MTEExtendedPowerMultiBlockBase<MTE_SCD> implements 
         }
     }
 
+    // Mode 0 runs the staged supercritical drying; mode 1 is a plain parallel Dehydrator (GT++'s recipes),
+    // since supercritical drying is just a gentler kind of dehydration.
+    private static final int MACHINEMODE_DRYER = 0;
+    private static final int MACHINEMODE_DEHYDRATOR = 1;
+    private static final int DEHYDRATOR_PARALLELS_PER_TIER = 4;
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new SCDProcessingLogic();
+        return new SCDProcessingLogic().setMaxParallelSupplier(this::getTrueParallel);
+    }
+
+    @Override
+    public int getMaxParallelRecipes() {
+        // The staged drying tracks one gel at a time.
+        if (machineMode != MACHINEMODE_DEHYDRATOR) return 1;
+        return DEHYDRATOR_PARALLELS_PER_TIER * GTUtility.getTier(this.getMaxInputVoltage());
     }
 
     @Override
     public RecipeMap<?> getRecipeMap() {
-        return GTNHPPRecipeMaps.sSCDRecipes;
+        return machineMode == MACHINEMODE_DEHYDRATOR ? RecipeMaps.chemicalDehydratorRecipes
+            : GTNHPPRecipeMaps.sSCDRecipes;
+    }
+
+    @Override
+    public Collection<RecipeMap<?>> getAvailableRecipeMaps() {
+        return Arrays.asList(GTNHPPRecipeMaps.sSCDRecipes, RecipeMaps.chemicalDehydratorRecipes);
+    }
+
+    @Override
+    public boolean supportsMachineModeSwitch() {
+        return true;
+    }
+
+    @Override
+    public String getMachineModeKey() {
+        return "GT5U.GTNHPP_SCD.mode." + machineMode;
+    }
+
+    @Override
+    public void setMachineModeIcons() {
+        machineModeIcons.add(GTUITextures.OVERLAY_BUTTON_MACHINEMODE_DEFAULT);
+        machineModeIcons.add(GTUITextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR);
+    }
+
+    @Override
+    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
+        return new MTEMultiBlockBaseGui<>(this).withMachineModeIcons(
+            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_DEFAULT,
+            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR);
     }
 
     /**
@@ -276,6 +326,9 @@ public class MTE_SCD extends MTEExtendedPowerMultiBlockBase<MTE_SCD> implements 
         mStageTicks = 0;
         mStalling = false;
         mStage3HasFluid = false;
+
+        // Dehydrator mode is an ordinary machine: no stages.
+        if (machineMode == MACHINEMODE_DEHYDRATOR) return super.checkProcessing();
 
         CheckRecipeResult result = super.checkProcessing();
         if (!result.wasSuccessful()) return result;
@@ -618,6 +671,12 @@ public class MTE_SCD extends MTEExtendedPowerMultiBlockBase<MTE_SCD> implements 
                     + "Scanner"
                     + EnumChatFormatting.GRAY
                     + " to read the current stage")
+            .addInfo(
+                "Switch to " + EnumChatFormatting.AQUA
+                    + "Dehydrator"
+                    + EnumChatFormatting.GRAY
+                    + " mode with the mode button to run Chemical Dehydrator recipes")
+            .addInfo("Dehydrator mode: no drying stages, 4 parallels per voltage tier")
             .addSupportAny()
             .beginStructureBlock(12, 10, 9, true)
             .addController("Front, 8th from the left, 5th layer")

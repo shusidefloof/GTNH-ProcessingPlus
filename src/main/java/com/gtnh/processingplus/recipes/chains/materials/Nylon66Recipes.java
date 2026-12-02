@@ -4,6 +4,9 @@ import static com.gtnh.processingplus.recipes.PPRecipeHelper.*;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTRecipeBuilder.TICKS;
 
+import net.minecraft.item.ItemStack;
+
+import com.gtnh.processingplus.blocks.BlockGTNHPPCasings;
 import com.gtnh.processingplus.blocks.GTNHPPBlocks;
 import com.gtnh.processingplus.materials.PrPMaterials;
 import com.gtnh.processingplus.recipes.GTNHPPRecipeMaps;
@@ -29,6 +32,31 @@ public class Nylon66Recipes {
         step0_HydroxylammoniumSulfateSynthesis();
         step7_CaprolactamRoute();
         pcvControllerRecipe();
+        pcvCasingRecipes();
+    }
+
+    // =========================================================
+    // PCV casings: the PTFE-lined reaction vessel, and the carbon fiber shell the hatches mount on.
+    // =========================================================
+    private static void pcvCasingRecipes() {
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                ItemList.Casing_Chemically_Inert.get(1),
+                plate(Materials.Polytetrafluoroethylene, 4),
+                plate(Materials.Titanium, 2))
+            .itemOutputs(new ItemStack(GTNHPPBlocks.CASINGS, 1, BlockGTNHPPCasings.PCV_CASING))
+            .duration(10 * SECONDS)
+            .eut(TierEU.RECIPE_EV)
+            .addTo(RecipeMaps.assemblerRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Titanium, 1),
+                plate(PrPMaterials.CarbonFiberComposite, 6))
+            .itemOutputs(new ItemStack(GTNHPPBlocks.CASINGS, 1, BlockGTNHPPCasings.CF_COMPOSITE_CASING))
+            .duration(10 * SECONDS)
+            .eut(TierEU.RECIPE_LuV)
+            .addTo(RecipeMaps.assemblerRecipes);
     }
 
     // =========================================================

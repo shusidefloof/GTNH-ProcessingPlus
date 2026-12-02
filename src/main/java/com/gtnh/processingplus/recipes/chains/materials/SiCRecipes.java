@@ -17,6 +17,7 @@ public class SiCRecipes {
 
     public static void init() {
         step1_CarbothermalReduction();
+        step1b_EBFBootstrap();
         stepAlt_CVDRoute();
         step2_AcidPurification();
         step3_Sintering();
@@ -38,6 +39,26 @@ public class SiCRecipes {
             .eut(TierEU.RECIPE_EV)
             .metadata(GTRecipeConstants.COIL_HEAT, 2700)
             .addTo(GTNHPPRecipeMaps.sHTRFRecipes);
+    }
+
+    // =========================================================
+    // 1b. Bootstrap: the same Acheson reaction in a plain EBF, for building the first HTRF (its casings are SiC).
+    // Half the output and double the time of the HTRF recipe, so the HTRF is still worth it once built.
+    // Graphite rather than Carbon dust: GT's own EBF recipe (3 SiO2 + 2 Carbon -> Silicon, no circuit) would
+    // otherwise run instead whenever enough Silicon Dioxide and Carbon are loaded.
+    // =========================================================
+    private static void step1b_EBFBootstrap() {
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(dust(Materials.SiliconDioxide, 2), dust(Materials.Graphite, 6))
+            .circuit(1)
+            .fluidInputs(fluid(Materials.Argon, 1000))
+            .fluidOutputs(fluid(Materials.CarbonMonoxide, 2000))
+            .itemOutputs(dust(PrPMaterials.CrudeSiCPowder, 1))
+            .duration(40 * SECONDS)
+            .eut(TierEU.RECIPE_EV)
+            .metadata(GTRecipeConstants.COIL_HEAT, 2700)
+            .addTo(RecipeMaps.blastFurnaceRecipes);
     }
 
     // =========================================================

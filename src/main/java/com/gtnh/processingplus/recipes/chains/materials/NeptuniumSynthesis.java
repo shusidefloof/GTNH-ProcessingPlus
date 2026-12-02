@@ -180,7 +180,7 @@ public class NeptuniumSynthesis {
             .addTo(RecipeMaps.centrifugeRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(dust(Materials.Neodymium, 1), circuit(10))
+            .itemInputs(dust(Materials.Neodymium, 1), circuit(11))
             .fluidInputs(fluid("xenon", 2000))
             .itemOutputs(dust(PrPMaterials.Neodymium146, 1))
             .duration(150 * TICKS)

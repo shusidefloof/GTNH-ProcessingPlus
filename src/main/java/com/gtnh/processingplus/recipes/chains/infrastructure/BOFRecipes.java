@@ -62,7 +62,7 @@ public class BOFRecipes {
 
         GTValues.RA.stdBuilder()
             .itemInputs(ingot(Materials.Iron, 50), dust(Materials.Carbon, 1))
-            .circuit(1)
+            .circuit(4)
             .fluidInputs(fluid(Materials.Oxygen, 5000))
             .itemOutputs(ingot(Materials.Steel, 50))
             .duration(32 * SECONDS)

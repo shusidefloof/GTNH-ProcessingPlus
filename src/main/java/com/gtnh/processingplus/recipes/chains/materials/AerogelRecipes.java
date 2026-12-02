@@ -54,7 +54,7 @@ public class AerogelRecipes {
     private static void stepAlt0_CatalyzedTrimethylsilane() {
 
         GTValues.RA.stdBuilder()
-            .itemInputs(circuit(1), dust(PrPMaterials.LoadedAerogelCatalystSupport, 1))
+            .itemInputs(circuit(6), dust(PrPMaterials.LoadedAerogelCatalystSupport, 1))
             .fluidInputs(
                 fluid(Materials.SiliconTetrachloride, 1000),
                 fluid(Materials.Methane, 3000),

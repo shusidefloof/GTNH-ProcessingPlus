@@ -64,7 +64,7 @@ public class HPSFRecipes {
                 GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.TungstenSteel, 1),
                 plate(Materials.TungstenSteel, 4),
                 plate(Materials.Tungsten, 4),
-                circuit(6))
+                circuit(14))
             .itemOutputs(new ItemStack(GTNHPPBlocks.CASINGS, 1, BlockGTNHPPCasings.PRESSURE_VESSEL_RING_CASING))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_EV)

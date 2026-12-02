@@ -186,7 +186,7 @@ public class SPCRecipes {
                 plate(Materials.Osmium, 2),
                 foil(Materials.Naquadah, 8),
                 plate(PrPMaterials.Nylon66, 2),
-                circuit(13))
+                circuit(14))
             .itemOutputs(new ItemStack(GTNHPPBlocks.CASINGS, 1, BlockGTNHPPCasings.QUANTUM_ADAPTER))
             .duration(40 * SECONDS)
             .eut(TierEU.RECIPE_ZPM)

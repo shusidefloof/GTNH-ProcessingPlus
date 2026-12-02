@@ -49,7 +49,6 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 
 public class MTE_HPR extends MTEExtendedPowerMultiBlockBase<MTE_HPR> implements ISurvivalConstructable {
 
@@ -361,8 +360,39 @@ public class MTE_HPR extends MTEExtendedPowerMultiBlockBase<MTE_HPR> implements 
             if (freqRequired > mFieldFrequency) {
                 return SimpleCheckRecipeResult.ofFailure("field_frequency_too_low");
             }
+            // Checked here because validateRecipe runs before GT consumes the recipe's inputs: running out of
+            // Synchronizers must not destroy them.
+            int needed = synchronizersNeeded(recipe);
+            if (needed > 0 && countStoredSynchronizers() < needed) {
+                return SimpleCheckRecipeResult.ofFailure("phase_synchronizer_missing");
+            }
             return super.validateRecipe(recipe);
         }
+
+        /** Consumes the Synchronizers in the same tick the recipe starts (inputs are consumed just before this). */
+        @NotNull
+        @Override
+        protected CheckRecipeResult onRecipeStart(@NotNull GTRecipe recipe) {
+            int needed = synchronizersNeeded(recipe);
+            if (needed > 0 && !depleteInput(new ItemStack(GTNHPPItems.PHASE_SYNCHRONIZER, needed))) {
+                return SimpleCheckRecipeResult.ofFailure("phase_synchronizer_missing");
+            }
+            return super.onRecipeStart(recipe);
+        }
+
+        /** Phase Synchronizers needed to retune the field from its current frequency to the recipe's (1 per step). */
+        private int synchronizersNeeded(GTRecipe recipe) {
+            int freqTag = getFrequencyTag(recipe);
+            return freqTag > 0 ? Math.abs(freqTag - mFieldFrequency) : 0;
+        }
+    }
+
+    private int countStoredSynchronizers() {
+        int count = 0;
+        for (ItemStack s : getStoredInputs()) {
+            if (s != null && s.getItem() == GTNHPPItems.PHASE_SYNCHRONIZER) count += s.stackSize;
+        }
+        return count;
     }
 
     @Override
@@ -382,15 +412,9 @@ public class MTE_HPR extends MTEExtendedPowerMultiBlockBase<MTE_HPR> implements 
             if (recipe != null) {
                 int freqTag = getFrequencyTag(recipe);
                 if (freqTag > 0) {
+                    // The Synchronizers for this retune were already taken when the recipe started (onRecipeStart).
                     int delta = Math.abs(freqTag - mFieldFrequency);
-                    if (delta > 0) {
-                        if (freqTag > mFieldFrequency) mResonanceFatigue = 0;
-                        ItemStack cost = new ItemStack(GTNHPPItems.PHASE_SYNCHRONIZER, delta);
-                        if (!depleteInput(cost)) {
-                            stopMachine(ShutDownReasonRegistry.outOfItem(cost));
-                            return false;
-                        }
-                    }
+                    if (freqTag > mFieldFrequency) mResonanceFatigue = 0;
                     logic.scaleOutputs(delta, mResonanceFatigue);
                     if (delta == 0) mResonanceFatigue++;
                     mFieldFrequency = freqTag;

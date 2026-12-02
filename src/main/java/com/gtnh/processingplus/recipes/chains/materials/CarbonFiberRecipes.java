@@ -60,6 +60,7 @@ public class CarbonFiberRecipes {
     private static void step3_Spinning() {
 
         GTValues.RA.stdBuilder()
+            .itemInputs(circuit(1))
             .fluidInputs(fluid(PrPMaterials.PolyacrylonitrileSolution, 1000), fluid(Materials.Water, 3000))
             .itemOutputs(dust(PrPMaterials.Polyacrylonitrile, 4))
             .fluidOutputs(fluid(PrPMaterials.DilutedNMP, 1500))

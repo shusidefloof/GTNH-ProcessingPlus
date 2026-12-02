@@ -412,7 +412,9 @@ public class MTE_SPC extends MTEExtendedPowerMultiBlockBase<MTE_SPC> implements 
         if (mOutputItems != null) {
             for (ItemStack s : mOutputItems) {
                 if (s == null) continue;
-                s.stackSize = Math.min(s.stackSize * parallels + 1, s.getMaxStackSize());
+                // No cap at the max stack size: GT ejects and saves stacks over 64 fine, and capping here deleted
+                // the extra boards (e.g. 2 outputs x 64 parallels = 129 got cut to 64).
+                s.stackSize = s.stackSize * parallels + 1;
             }
         }
         if (mOutputFluids != null) {

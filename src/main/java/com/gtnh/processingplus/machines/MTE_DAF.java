@@ -61,7 +61,6 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.api.util.tooltip.TooltipTier;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 
@@ -277,32 +276,53 @@ public class MTE_DAF extends MTEExtendedPowerMultiBlockBase<MTE_DAF> implements 
             .setSpeedBonusSupplier(this::getSpeedBonus);
     }
 
+    /** The fluid the running recipe is waiting on, or null. While set, progress is held instead of advancing. */
+    private FluidStack mWaitingFor = null;
+
     @Override
     public boolean onRunningTick(ItemStack aStack) {
         if (!super.onRunningTick(aStack)) return false;
 
-        // Drain 1 mB/t of the active atmosphere gas. Nitrogen and Oxygen only exist as gases in GT, so getFluid()
-        // returns null for them.
-        FluidStack atmo = machineMode == MACHINEMODE_INERT ? Materials.Nitrogen.getGas(1) : Materials.Oxygen.getGas(1);
-        if (!depleteInput(atmo)) {
-            stopMachine(ShutDownReasonRegistry.outOfFluid(atmo));
-            return false;
-        }
-
-        // Drain recipe-specified fluids per tick (amounts in recipe = mB/t)
+        // This tick's fluids: 1 mB/t of the active atmosphere gas plus the recipe's fluids (amounts in recipe = mB/t),
+        // merged by fluid since the oxidizing recipes also take Oxygen. Nitrogen and Oxygen only exist as gases in GT,
+        // so getFluid() returns null for them.
+        List<FluidStack> perTick = new ArrayList<>();
+        addPerTick(
+            perTick,
+            machineMode == MACHINEMODE_INERT ? Materials.Nitrogen.getGas(1) : Materials.Oxygen.getGas(1));
         GTRecipe recipe = ((DAFProcessingLogic) processingLogic).getLastRecipe();
         if (recipe != null && recipe.mFluidInputs != null) {
             for (FluidStack fs : recipe.mFluidInputs) {
-                if (fs == null || fs.amount <= 0) continue;
-                FluidStack perTick = new FluidStack(fs.getFluid(), fs.amount);
-                if (!depleteInput(perTick)) {
-                    stopMachine(ShutDownReasonRegistry.outOfFluid(perTick));
-                    return false;
-                }
+                if (fs != null && fs.amount > 0) addPerTick(perTick, fs);
             }
         }
 
+        // If anything has run out, pause instead of stopping: stopping would throw away the recipe's inputs. Nothing
+        // is drained and progress is held (see incrementProgressTime) until the hatch is refilled.
+        mWaitingFor = null;
+        for (FluidStack fs : perTick) {
+            if (!depleteInput(fs, true)) {
+                mWaitingFor = fs;
+                return true;
+            }
+        }
+        for (FluidStack fs : perTick) depleteInput(fs);
         return true;
+    }
+
+    private static void addPerTick(List<FluidStack> perTick, FluidStack add) {
+        for (FluidStack fs : perTick) {
+            if (fs.getFluid() == add.getFluid()) {
+                fs.amount += add.amount;
+                return;
+            }
+        }
+        perTick.add(new FluidStack(add.getFluid(), add.amount));
+    }
+
+    @Override
+    protected void incrementProgressTime() {
+        if (mWaitingFor == null) super.incrementProgressTime();
     }
 
     @Override
@@ -387,6 +407,7 @@ public class MTE_DAF extends MTEExtendedPowerMultiBlockBase<MTE_DAF> implements 
                     + " mode with the mode button in the GUI")
             .addInfo("Consumes 1 mB/t of atmosphere gas while running")
             .addInfo("Recipe fluid inputs are consumed continuously (mB/t) while running")
+            .addInfo("If a fluid runs out, the recipe pauses until it is refilled (still using power)")
             .addVoltageParallelInfo(PARALLELS)
             .addDynamicSpeedBonusInfo((float) SPEED_INCREASE_TIER, TooltipTier.ITEM_PIPE_CASING)
             .addSupportAny()
@@ -425,6 +446,10 @@ public class MTE_DAF extends MTEExtendedPowerMultiBlockBase<MTE_DAF> implements 
                 + " s",
             "Atmosphere: " + (machineMode == MACHINEMODE_INERT ? EnumChatFormatting.AQUA + "Inert (N₂/Ar)"
                 : EnumChatFormatting.RED + "Oxidizing (O₂)"),
+            mWaitingFor == null ? "Fluids: " + EnumChatFormatting.GREEN + "OK" + EnumChatFormatting.RESET
+                : "Paused, waiting for: " + EnumChatFormatting.RED
+                    + mWaitingFor.getLocalizedName()
+                    + EnumChatFormatting.RESET,
             "DAF Tier: " + EnumChatFormatting.YELLOW + tierName + EnumChatFormatting.RESET,
             "Glass tier: " + EnumChatFormatting.AQUA
                 + mGlassTier

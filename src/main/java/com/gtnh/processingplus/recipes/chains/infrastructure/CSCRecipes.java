@@ -55,7 +55,7 @@ public class CSCRecipes {
                 plate(Materials.Invar, 2),
                 plate(Materials.Polytetrafluoroethylene, 2),
                 plate(Materials.Copper, 1),
-                circuit(10))
+                circuit(7))
             .itemOutputs(new ItemStack(GTNHPPBlocks.CASINGS, 1, BlockGTNHPPCasings.CSC_CASING))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_HV)

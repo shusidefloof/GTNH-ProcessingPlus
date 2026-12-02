@@ -10,6 +10,7 @@ import static gregtech.api.enums.Textures.BlockIcons.getCasingTextureForId;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofCoil;
+import static gregtech.api.util.GTStructureUtility.ofFrame;
 
 import java.util.List;
 
@@ -32,6 +33,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.HeatingCoilLevel;
+import gregtech.api.enums.Materials;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -50,7 +52,6 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.misc.GTStructureChannels;
-import gtPlusPlus.core.material.MaterialsElements;
 
 public class MTE_AAR extends MTEExtendedPowerMultiBlockBase<MTE_AAR> implements ISurvivalConstructable {
 
@@ -69,17 +70,6 @@ public class MTE_AAR extends MTEExtendedPowerMultiBlockBase<MTE_AAR> implements 
     private static final double SPEED_PER_STEP = 1.10;
 
     private static IStructureDefinition<MTE_AAR> STRUCTURE_DEFINITION = null;
-
-    // Iodine frame box has no fixed meta in GT++'s material system, so resolve it from the actual
-    // ItemStack the material produces rather than hardcoding a magic damage value.
-    private static final Block IODINE_FRAME_BLOCK;
-    private static final int IODINE_FRAME_META;
-
-    static {
-        ItemStack frame = MaterialsElements.getInstance().IODINE.getFrameBox(1);
-        IODINE_FRAME_BLOCK = Block.getBlockFromItem(frame.getItem());
-        IODINE_FRAME_META = frame.getItemDamage();
-    }
 
     private static Block miscutilsBlock(String name) {
         Block b = GameRegistry.findBlock("miscutils", name);
@@ -111,7 +101,7 @@ public class MTE_AAR extends MTEExtendedPowerMultiBlockBase<MTE_AAR> implements 
                     STRUCTURE_PIECE_MAIN,
                     /*
                      * Block legend (from the in-game structure export):
-                     * A -> Iodine Frame Box
+                     * A -> Black Steel Frame Box
                      * B -> any tier Heating Coil
                      * C -> Chemically Inert Machine Casing
                      * D -> PBI Pipe Casing
@@ -122,7 +112,9 @@ public class MTE_AAR extends MTEExtendedPowerMultiBlockBase<MTE_AAR> implements 
                         { "ECCCE", "C D C", "B D B", "C D C", "ECCCE" },
                         { "ECCCE", "CD DC", "CD DC", "CD DC", "ECCCE" },
                         { "CEEEC", "ACCCA", "CCBCC", "ACCCA", "CEEEC" } })
-                .addElement('A', ofBlock(IODINE_FRAME_BLOCK, IODINE_FRAME_META))
+                // Black Steel, not the original Iodine: GT++ made Iodine plasma-only in GTNH 2.9.2, so its frame box
+                // no longer exists.
+                .addElement('A', ofFrame(Materials.BlackSteel))
                 .addElement(
                     'B',
                     GTStructureChannels.HEATING_COIL
@@ -289,7 +281,7 @@ public class MTE_AAR extends MTEExtendedPowerMultiBlockBase<MTE_AAR> implements 
             .addController("Front center, 3rd layer")
             .addCasing("55+", "Chemically Inert Machine Casing", false)
             .addCasing("4", "Heating Coil", true)
-            .addOtherStructurePart("Iodine Frame Box", "Outer corner posts")
+            .addOtherStructurePart("Black Steel Frame Box", "Outer corner posts")
             .addOtherStructurePart("PBI Pipe Casing", "Inner cross-section piping")
             .addOtherStructurePart("Coil (Blast Smelter) Casing", "Outer shell edges")
             .addEnergyHatch("1+", "Any chemically inert machine casing", 1)

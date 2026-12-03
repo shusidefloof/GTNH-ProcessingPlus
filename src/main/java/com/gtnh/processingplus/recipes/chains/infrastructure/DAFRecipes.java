@@ -137,7 +137,7 @@ public class DAFRecipes {
                 ItemList.Hull_LuV.get(1),
                 new ItemStack(GTNHPPBlocks.CASINGS, 4, BlockGTNHPPCasings.DAF_CASING),
                 ItemList.Electric_Pump_UV.get(2),
-                ItemList.Field_Generator_UV.get(1),
+                ItemList.Field_Generator_LuV.get(1),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.LuV, 4),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.ZPM, 2),
                 item("wireGt01SuperconductorUV", 4))

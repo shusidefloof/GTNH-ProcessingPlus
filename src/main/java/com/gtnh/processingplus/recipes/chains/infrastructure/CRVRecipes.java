@@ -54,8 +54,7 @@ public class CRVRecipes {
                 GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.TungstenSteel, 4),
                 GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.StainlessSteel, 16),
                 item("screwLumiium", 64),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.ZPM, 4),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UV, 2),
+                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.ZPM, 6),
                 item("cableGt16RefractoryHigh-EntropyAlloy", 16))
             .fluidInputs(
                 fluid("molten.indalloy140", 1152),

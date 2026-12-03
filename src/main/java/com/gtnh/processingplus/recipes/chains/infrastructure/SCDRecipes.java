@@ -78,7 +78,7 @@ public class SCDRecipes {
                 plate(Materials.Polytetrafluoroethylene, 16),
                 plate(Materials.Osmium, 8),
                 ItemList.Electric_Pump_UHV.get(8),
-                ItemList.Field_Generator_UHV.get(4),
+                ItemList.Field_Generator_UV.get(4),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UV, 8),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UHV, 4),
                 item("wireGt01SuperconductorUV", 8))

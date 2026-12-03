@@ -2170,7 +2170,8 @@ public class PrPMaterials implements Runnable {
                     .addMolten()
                     .addMetalItems()
                     .addSimpleMetalWorkingItems()
-                    .addCraftingMetalWorkingItems(),
+                    .addCraftingMetalWorkingItems()
+                    .addDoubleAndDensePlates(),
                 id(),
                 TextureSet.SET_SHINY));
 
@@ -2390,6 +2391,8 @@ public class PrPMaterials implements Runnable {
                     .addSimpleMetalWorkingItems()
                     // Screws, gears and double plates, so BartWorks generates the Bolted/Rebolted Casing recipes
                     // (the PCV structure uses the Rebolted Casing).
+                    .addCraftingMetalWorkingItems()
+                    .addDoubleAndDensePlates()
                     .addCasings(),
                 id(),
                 TextureSet.SET_SHINY));

@@ -31,6 +31,7 @@ import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.HeatingCoilLevel;
+import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.interfaces.ITexture;
@@ -126,7 +127,14 @@ public class MTE_HPSF extends MTEExtendedPowerMultiBlockBase<MTE_HPSF> implement
                             "   CAAAC           ", "    CCC            ", "                   ",
                             " BBBBBBBBB         " }, })
                 .addElement('A', chainAllGlasses(-1, (t, tier) -> t.mGlassTier = tier, t -> t.mGlassTier))
-                .addElement('B', ofBlock(GameRegistry.findBlock("IC2", "blockAlloy"), 0))
+                // GT Reinforced Concrete: GTNH 2.9.2 turns IC2 Reinforced Stone into this block, so the IC2 one never
+                // matches.
+                .addElement(
+                    'B',
+                    ofBlock(
+                        ItemList.Block_ReinforcedConcrete.getBlock(),
+                        ItemList.Block_ReinforcedConcrete.get(1)
+                            .getItemDamage()))
                 .addElement(
                     'C',
                     buildHatchAdder(MTE_HPSF.class)
@@ -326,7 +334,7 @@ public class MTE_HPSF extends MTEExtendedPowerMultiBlockBase<MTE_HPSF> implement
             .addOtherStructurePart("Item Pipe Casing (any tier)", "Inner column connectors, 19")
             .addOtherStructurePart("Black Steel Frame Box", "Structural ring support, 40")
             .addOtherStructurePart("BartWorks Glass (any tier)", "Viewport end caps, 26")
-            .addOtherStructurePart("IC2 Reinforced Stone", "Base layer, 176")
+            .addOtherStructurePart("Reinforced Concrete", "Base layer, 176")
             .addEnergyHatch("1+", "Hardened pressure vessel or pressure vessel ring casing", 1)
             .addMaintenanceHatch("1", "Hardened pressure vessel or pressure vessel ring casing", 1)
             .addMufflerHatch("1", "Hardened pressure vessel or pressure vessel ring casing", 1)

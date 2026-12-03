@@ -76,11 +76,9 @@ public class CIDCRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Iridium, 1),
-                densePlate(PrPMaterials.Unobtanium, 6),
-                plate(Materials.Duranium, 2),
-                ItemList.Electric_Piston_LuV.get(2),
-                foil(Materials.Tin, 4))
-            .fluidInputs(fluid("molten.solderingalloy", 1440))
+                plate(Materials.Duranium, 5),
+                densePlate(PrPMaterials.Unobtanium, 1))
+            .fluidInputs(fluid("molten.solderingalloy", 144))
             .itemOutputs(new ItemStack(GTNHPPBlocks.CASINGS, 1, BlockGTNHPPCasings.ISOTOPIC_DOPING_CASING))
             .eut(TierEU.RECIPE_IV)
             .duration(10 * SECONDS)

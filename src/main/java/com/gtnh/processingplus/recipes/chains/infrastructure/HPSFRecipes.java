@@ -81,7 +81,8 @@ public class HPSFRecipes {
             .itemOutputs(dust(PrPMaterials.RHEAPowderBlend, 4))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_EV)
-            .addTo(RecipeMaps.mixerNonCellRecipes);
+            // Both mixers: the multiblock one needs IV, and GT++ copies Mixer recipes over before ours load.
+            .addTo(RecipeMaps.mixerRecipes, RecipeMaps.mixerNonCellRecipes);
     }
 
     private static void sinteringPath_Compact() {

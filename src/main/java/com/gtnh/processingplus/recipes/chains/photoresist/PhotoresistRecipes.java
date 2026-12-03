@@ -150,7 +150,8 @@ public class PhotoresistRecipes {
             .fluidOutputs(fluid(PrPMaterials.TanninSolution, 2000))
             .duration(4 * SECONDS)
             .eut(TierEU.RECIPE_MV)
-            .addTo(RecipeMaps.chemicalBathRecipes);
+            // Chemical Reactor, not the Chemical Bath: GT's paper recipe (1 wood dust + water) matched there first.
+            .addTo(RecipeMaps.chemicalReactorRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(fluid(PrPMaterials.TanninSolution, 2000))

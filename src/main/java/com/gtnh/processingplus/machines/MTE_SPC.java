@@ -61,16 +61,6 @@ import gregtech.api.util.tooltip.TooltipHelper;
 
 /**
  * Spectral Photolithography Chamber.
- *
- * Fixed 5×5×8 sealed process line: front cap (controller) + 6 station sections + back cap.
- * Each station section has a machine bay on both side walls (x=0 and x=4, process level).
- *
- * On structure check the SPC reads what GT single-block machine occupies each
- * station bay (type + voltage tier) and builds an ordered station list.
- * Recipes declare a required station sequence; mismatches produce waste output.
- *
- * Shape is intentionally isolated in getStructureDefinition() so it can be
- * redesigned without touching detection or recipe-matching logic.
  */
 public class MTE_SPC extends MTEExtendedPowerMultiBlockBase<MTE_SPC> implements ISurvivalConstructable {
 

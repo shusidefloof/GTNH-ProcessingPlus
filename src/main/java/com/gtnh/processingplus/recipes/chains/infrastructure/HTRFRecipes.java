@@ -55,7 +55,8 @@ public class HTRFRecipes {
             .itemInputs(
                 doublePlate(PrPMaterials.SinteredSiliconCarbide, 6),
                 gear(PrPMaterials.SinteredSiliconCarbide, 1),
-                screw(PrPMaterials.SinteredSiliconCarbide, 2),
+                // Black Steel screws: with SiC screws BartWorks' Rebolted SiC Casing recipe matched first.
+                GTOreDictUnificator.get(OrePrefixes.screw, Materials.BlackSteel, 2),
                 item("frameGtBlackSteel", 1))
             .itemOutputs(new ItemStack(GTNHPPBlocks.CASINGS, 1, BlockGTNHPPCasings.HTRF_CASING))
             .duration(50 * TICKS)

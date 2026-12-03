@@ -202,7 +202,8 @@ public class PassiveableMaterials {
             .fluidOutputs(fluid(PrPMaterials.MixedTaNbFluorideSolution, 2000))
             .duration(14 * SECONDS)
             .eut(TierEU.RECIPE_EV)
-            .addTo(RecipeMaps.mixerNonCellRecipes);
+            // Both mixers: the multiblock one needs IV, and GT++ copies Mixer recipes over before ours load.
+            .addTo(RecipeMaps.mixerRecipes, RecipeMaps.mixerNonCellRecipes);
 
         // MIBK preferentially extracts Ta into the organic phase;
         // Nb stays in the aqueous raffinate as NiobiumFluorideSolution.
